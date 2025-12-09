@@ -1,13 +1,12 @@
 from groq import Groq
 from dotenv import load_dotenv
 import os
-
+from history_agent import HistoryAgent
 
 class ConversationAgent:
     def __init__(self):
         load_dotenv()
         self.client = Groq(api_key=os.environ["GROQ_KEY"])
-        self.initiate_history()
 
 
     @staticmethod
@@ -16,32 +15,17 @@ class ConversationAgent:
             return file.read()
 
 
-    def initiate_history(self):
-        self.history = [
-            {
-                "role": "system",
-                "content": ConversationAgent.read_file("./context.txt")
-            }]
 
+    def ask_llm(self, user_interaction, model, history_object):
 
-    def update_history(self, role, content):
-         self.history.append(
-                {
-                    "role": role,
-                    "content": content,
-                })
-
-
-    def ask_llm(self, user_interaction, model):
-
-        self.update_history(role="user", content=user_interaction)
+        history_object.update_history(role="user", content=user_interaction)
 
         response = self.client.chat.completions.create(
-            messages=self.history,
+            messages=history_object.get_history(),
             model=model
-        ).choices[0].message.content
+        )
         
-        self.update_history(role="assistant", content=response)
+        history_object.update_history(role="assistant", content=response)
 
         return response
 
@@ -55,7 +39,7 @@ class ConversationAgent:
             elif user_interaction == "":
                 print("Jarvis : Vous n'avez rien à dire ?")
             else:
-                response = self.ask_llm(user_interaction=user_interaction, model=model) 
+                response = self.ask_llm(user_interaction=user_interaction, model=model, history_object=HistoryAgent) 
                 print(f"Jarvis : {response}")
 
 
