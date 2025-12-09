@@ -24,8 +24,8 @@ class ConversationAgent:
             messages=history_object.get_history(),
             model=model
         )
-        
-        history_object.update_history(role="assistant", content=response)
+        assistant_content = response.choices[0].message.content
+        history_object.update_history(role="assistant", content=assistant_content)
 
         return response
 
@@ -39,7 +39,7 @@ class ConversationAgent:
             elif user_interaction == "":
                 print("Jarvis : Vous n'avez rien à dire ?")
             else:
-                response = self.ask_llm(user_interaction=user_interaction, model=model, history_object=HistoryAgent) 
+                response = self.ask_llm(user_interaction=user_interaction, model=model, history_object=HistoryAgent()) 
                 print(f"Jarvis : {response}")
 
 

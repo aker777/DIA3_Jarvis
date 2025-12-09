@@ -1,5 +1,6 @@
 import streamlit
 from conversation_agent import ConversationAgent 
+from history_agent import HistoryAgent
 from vision_agent import VisionAgent
 from config import LLM_MODELS
 import base64
@@ -11,7 +12,8 @@ if "conversation_agent" not in streamlit.session_state :
 if "vision_agent" not in streamlit.session_state:
 	streamlit.session_state.vision_agent = VisionAgent()
 
-
+if "history_agent" not in streamlit.session_state:
+	streamlit.session_state.history_agent = HistoryAgent()
 
 def init_header():
 	streamlit.set_page_config(page_title="Jarvis", page_icon="🤖")
@@ -23,7 +25,7 @@ def init_header():
 def show_discussion_history(history_placeholder):
 	container = history_placeholder.container()
 	with container:
-		for message in streamlit.session_state.conversation_agent.history:
+		for message in streamlit.session_state.history_agent.messages:
 			if message["role"] != "system":
 				with streamlit.chat_message(message["role"]):
 					streamlit.write(message["content"])
@@ -63,11 +65,12 @@ def user_interface():
 				image_b64 = streamlit_file_object_to_base64(file_object=uploaded_file)
 				response = streamlit.session_state.vision_agent.ask_vision_model(
 					user_interaction=user_input,
-					image_b64 = image_b64
+					image_b64 = image_b64,
+					history_object = streamlit.session_state.history_agent
 					)
 				print(response)
 			else:
-				streamlit.session_state.conversation_agent.ask_llm(user_interaction=user_input, model=selected_model)
+				streamlit.session_state.conversation_agent.ask_llm(user_interaction=user_input, model=selected_model, history_object=streamlit.session_state.history_agent)
 				show_discussion_history(history_placeholder)
 
 
