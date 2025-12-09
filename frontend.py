@@ -28,8 +28,13 @@ def show_discussion_history(history_placeholder):
 		for message in streamlit.session_state.history_agent.messages:
 			if message["role"] != "system":
 				with streamlit.chat_message(message["role"]):
+					
+					if "image_url" in message:
+						streamlit.image(
+                            message["image_url"], 
+                            use_column_width=True
+                        ) 
 					streamlit.write(message["content"])
-
 
 
 
@@ -38,7 +43,7 @@ def streamlit_file_object_to_base64(file_object):
     bytes_data = file_object.read()
     b64_bytes = base64.b64encode(bytes_data)
     b64_str = b64_bytes.decode("utf-8")
-    mime = "image/png" if file_object.type == "image/png" else "image/jpeg"
+    mime = file_object.type
     return f"data:{mime};base64,{b64_str}"
 
 
@@ -61,14 +66,19 @@ def user_interface():
 			selected_model = streamlit.selectbox("Choisis ton modèle gamin...", LLM_MODELS)
 
 		if user_input:
+			uploaded_file = streamlit.session_state.get('file_uploader')
 			if uploaded_file:
-				image_b64 = streamlit_file_object_to_base64(file_object=uploaded_file)
+				mime_type = uploaded_file.type
+				image_url_full = streamlit_file_object_to_base64(file_object=uploaded_file)
+				image_b64_raw = image_url_full.split(",")[1]
 				response = streamlit.session_state.vision_agent.ask_vision_model(
 					user_interaction=user_input,
-					image_b64 = image_b64,
-					history_object = streamlit.session_state.history_agent
+					image_b64 = image_b64_raw,
+					history_object = streamlit.session_state.history_agent,
+					image_url_for_display=image_url_full,
+					mime_type=mime_type
 					)
-				print(response)
+				show_discussion_history(history_placeholder)
 			else:
 				streamlit.session_state.conversation_agent.ask_llm(user_interaction=user_input, model=selected_model, history_object=streamlit.session_state.history_agent)
 				show_discussion_history(history_placeholder)

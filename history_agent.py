@@ -22,8 +22,13 @@ class HistoryAgent:
         with open(file_path, "r") as file:
             return file.read()
         
-    def update_history(self, role, content):
-            self.messages.append({"role": role, "content": content})
+    def update_history(self, role, content, image_url=None):
+        message_data = {"role": role, "content": content}
+        
+        if image_url:
+            message_data["image_url"] = image_url 
             
+        self.messages.append(message_data)
+        
     def get_history(self):
         return self.messages

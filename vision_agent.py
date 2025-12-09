@@ -27,26 +27,39 @@ class VisionAgent:
 
 
     
-def ask_vision_model(self, user_interaction, image_b64, history_object):
-        
-        multimodal_content = [
-            {"type": "text", "text": user_interaction},
-            {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{image_b64}"}},
-        ]
-        
-        history_object.update_history(role="user", content=multimodal_content) 
-        
-        messages_to_send = history_object.get_history()
-        
-        response = self.client.chat.completions.create(
-            messages=messages_to_send, 
-            model="meta-llama/llama-4-scout-17b-16e-instruct",
-        )
-        
-        assistant_content = response.choices[0].message.content
-        history_object.update_history(role="assistant", content=assistant_content)
+def ask_vision_model(self, user_interaction, image_b64, mime_type, history_object, image_url_for_display):
 
-        return assistant_content
+    multimodal_content_api = [
+        {"type": "text", "text": user_interaction},
+        {
+            "type": "image_url",
+            "image_url": {
+                "url": f"data:{mime_type};base64,{image_b64}",
+            },
+        },
+    ]
+
+    history_object.update_history(
+        role="user", 
+        content=user_interaction,
+        image_url=image_url_for_display
+    )
+    
+    messages_to_send = history_object.get_history().copy()
+    
+    messages_to_send[-1] = {
+        "role": "user",
+        "content": multimodal_content_api
+    }
+
+    response = self.client.chat.completions.create(
+        messages=messages_to_send,
+        model="meta-llama/llama-4-scout-17b-16e-instruct",
+    ).choices[0].message.content
+
+    history_object.update_history(role="assistant", content=response)
+
+    return response
 
 
 if __name__ == "__main__":
