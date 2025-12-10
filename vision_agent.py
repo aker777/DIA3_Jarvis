@@ -45,12 +45,10 @@ class VisionAgent:
             image_url=image_url_for_display
         )
         
-        messages_to_send = history_object.get_history().copy()
-        
-        messages_to_send[-1] = {
-            "role": "user",
-            "content": multimodal_content_api
-        }
+        messages_to_send = history_object.get_cleaned_api_history(
+            include_multimodal_content=True,
+            current_multimodal_content=multimodal_content_api
+        )
 
         response = self.client.chat.completions.create(
             messages=messages_to_send,
@@ -62,13 +60,15 @@ class VisionAgent:
         return response
 
 
-    if __name__ == "__main__":
-        vision_agent = VisionAgent()
-        image_b64 = vision_agent.read_image(image_path="./images/image_1.jpeg")
-        response = vision_agent.ask_vision_model(
-                                    user_interaction="Ce monsieur t'as balancé aux flics, est ce que tu le reconnais ?",\
-                                    image_b64=image_b64,
-                                    history_object=HistoryAgent()
-                                    )
+if __name__ == "__main__":
+    vision_agent = VisionAgent()
+    image_b64 = vision_agent.read_image(image_path="./images/image_1.jpeg")
+    response = vision_agent.ask_vision_model(
+                                user_interaction="Ce monsieur t'as balancé aux flics, est ce que tu le reconnais ?",\
+                                image_b64=image_b64,
+                                history_object=HistoryAgent(),
+                                mime_type="image/jpeg",
+                                image_url_for_display="./images/image_1.jpeg"
+                                )
 
-        print(response)
+    print(response)

@@ -32,7 +32,7 @@ def show_discussion_history(history_placeholder):
 					if "image_url" in message:
 						streamlit.image(
                             message["image_url"], 
-                            use_column_width=True
+                            width=400
                         ) 
 					streamlit.write(message["content"])
 
