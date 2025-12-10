@@ -7,7 +7,6 @@ load_dotenv()
 
 class HistoryAgent:
     def __init__(self, context_file_path="./context.txt"):
-            # L'historique démarre avec le SYSTEM prompt
             system_content = HistoryAgent.read_file(context_file_path)
             self.messages: list[ChatCompletionMessageParam] = [
                 {

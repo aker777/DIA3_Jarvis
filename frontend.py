@@ -56,7 +56,7 @@ def user_interface():
 		user_input = streamlit.chat_input("N'oublie pas à qui tu parle !")
 		uploaded_file = streamlit.file_uploader(
 						"📎 Chargez une Image",
-						type=["png", "jpg", "jpeg"],               # Autoriser tous les types ; précisez si besoin
+						type=["png", "jpg", "jpeg"],
 						accept_multiple_files=False,
 						key="file_uploader",
 				)
